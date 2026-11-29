@@ -4,6 +4,7 @@ import { Stage } from "alchemy";
 import * as Config from "effect/Config";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
+import * as Redacted from "effect/Redacted";
 
 /**
  * Canonical infrastructure for pyclashbot.app.
@@ -44,6 +45,11 @@ export default Alchemy.Stack(
 		// come from GitHub. It is also exported to the build so prerendering
 		// can authenticate those requests.
 		const githubToken = yield* Config.Redacted("GITHUB_TOKEN");
+		if (Redacted.value(githubToken).trim().length === 0) {
+			return yield* Effect.die(
+				new Error("GITHUB_TOKEN is empty; refusing to clear the Worker secret"),
+			);
+		}
 
 		// Webhook secrets are optional at deploy time so preview stages do not
 		// need them. The routes fail closed (500 on missing config, 401 on a
