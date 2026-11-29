@@ -1,5 +1,6 @@
 {
-	"$schema": "node_modules/wrangler/config-schema.json",
+	// Read by Nitro at build time so it imports the runtime AsyncLocalStorage
+	// instead of unenv's polyfill. Alchemy owns the actual Worker config.
 	"name": "pyclashbot-site",
 	"compatibility_date": "2026-11-29",
 	"compatibility_flags": ["nodejs_compat"]
