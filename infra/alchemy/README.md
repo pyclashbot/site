@@ -102,6 +102,22 @@ Variables: `WEBSITE_DOMAIN`, `WEBSITE_ALIASES`, `ANALYTICS_ID`,
 
 Until those are set, deploy locally with `.env` and the OAuth profile.
 
+### CI token permissions
+
+The `CLOUDFLARE_API_TOKEN` used by CI needs:
+
+- Account: **Workers Editor** (update/deploy existing Workers) or
+  **Workers Admin** (also create/delete Workers and new stages)
+- Account: **Secrets Store Read** — required for Alchemy to load the
+  `alchemy-state-store` credentials. Add **Secrets Store Write** only if CI
+  should be able to bootstrap or upgrade the state store.
+- Zone: **DNS Write**, **Workers Routes Write**, **Zone Read**, scoped to
+  `pyclashbot.app`.
+
+A token with only Workers Editor will fail at “Refreshing Cloudflare State
+Store credentials” with `Unauthorized`, because listing the account's
+Secrets Store is a separate permission.
+
 ## Rotating the webhook gate code
 
 `API_ROUTE_SECRET` is the `code` query parameter that
