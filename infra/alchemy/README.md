@@ -108,15 +108,19 @@ The `CLOUDFLARE_API_TOKEN` used by CI needs:
 
 - Account: **Workers Editor** (update/deploy existing Workers) or
   **Workers Admin** (also create/delete Workers and new stages)
-- Account: **Secrets Store Read** — required for Alchemy to load the
-  `alchemy-state-store` credentials. Add **Secrets Store Write** only if CI
-  should be able to bootstrap or upgrade the state store.
+- Account: **Secrets Store Read** and **Secrets Store Write** — both are
+  required for Alchemy to load the `alchemy-state-store` credentials.
+  Reading the state-store token uses an edge-preview Worker that binds a
+  Secrets Store secret, and binding requires Write/Edit even though nothing
+  is modified. Read alone fails with `Secrets store binding authorization
+  failed`.
 - Zone: **DNS Write**, **Workers Routes Write**, **Zone Read**, scoped to
   `pyclashbot.app`.
 
 A token with only Workers Editor will fail at “Refreshing Cloudflare State
 Store credentials” with `Unauthorized`, because listing the account's
-Secrets Store is a separate permission.
+Secrets Store is a separate permission. Adding Read but not Write moves the
+failure to the secret-binding step.
 
 ## Rotating the webhook gate code
 
