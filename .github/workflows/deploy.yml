@@ -1,0 +1,66 @@
+name: Deploy
+
+on:
+  push:
+    branches: [master, develop]
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: Alchemy stage to deploy
+        required: true
+        default: develop
+        type: choice
+        options:
+          - develop
+          - prod
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Alchemy deploy
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      # Runtime binding and build-time token for prerendering.
+      GITHUB_TOKEN: ${{ secrets.SITE_GITHUB_TOKEN }}
+      API_ROUTE_SECRET: ${{ secrets.API_ROUTE_SECRET }}
+      DISCORD_WEBHOOK_RELEASE: ${{ secrets.DISCORD_WEBHOOK_RELEASE }}
+      DISCORD_WEBHOOK_PRERELEASE: ${{ secrets.DISCORD_WEBHOOK_PRERELEASE }}
+      ANALYTICS_ID: ${{ vars.ANALYTICS_ID }}
+      VITE_ANALYTICS_ID: ${{ vars.VITE_ANALYTICS_ID }}
+      STAGE: ${{ inputs.stage || (github.ref_name == 'master' && 'prod' || 'develop') }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.6
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      # Custom hostnames are production-only. A develop/preview deploy must
+      # never attach (and thereby steal) the apex domain from prod.
+      - name: Resolve site domain
+        id: domain
+        run: |
+          if [ "$STAGE" = "prod" ]; then
+            echo "value=${{ vars.WEBSITE_DOMAIN }}" >> "$GITHUB_OUTPUT"
+            echo "aliases=${{ vars.WEBSITE_ALIASES }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "value=" >> "$GITHUB_OUTPUT"
+            echo "aliases=" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Deploy
+        env:
+          WEBSITE_DOMAIN: ${{ steps.domain.outputs.value }}
+          WEBSITE_ALIASES: ${{ steps.domain.outputs.aliases }}
+        run: bunx alchemy deploy --stage "$STAGE" --yes

@@ -12,10 +12,15 @@ export default defineConfig({
 		tsConfigPaths(),
 		tanstackStart({
 			customViteReactPlugin: true,
-			target: "aws-lambda",
+			// Nitro's Cloudflare Worker output. Alchemy uploads
+			// .output/server/index.mjs with .output/public as static assets.
+			target: "cloudflare-module",
 			prerender: {
 				enabled: true,
-				autoSubfolderIndex: true,
+				// Emit `license.html` rather than `license/index.html`, so
+				// Cloudflare's asset layer serves `/license` directly instead
+				// of redirecting to `/license/`.
+				autoSubfolderIndex: false,
 				crawlLinks: true,
 			},
 			sitemap: {
