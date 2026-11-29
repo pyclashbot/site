@@ -102,6 +102,21 @@ Variables: `WEBSITE_DOMAIN`, `WEBSITE_ALIASES`, `ANALYTICS_ID`,
 
 Until those are set, deploy locally with `.env` and the OAuth profile.
 
+## Rotating the webhook gate code
+
+`API_ROUTE_SECRET` is the `code` query parameter that
+`pyclashbot/py-clash-bot`'s release workflow sends as
+`DISCORD_WEBHOOK_CODE`. Rotate in this order:
+
+1. Put the new value in `infra/alchemy/.env` and in the site repo's
+   `API_ROUTE_SECRET` secret.
+2. Deploy the `prod` stage.
+3. Set `DISCORD_WEBHOOK_CODE` in `pyclashbot/py-clash-bot` to the same
+   value.
+
+Doing step 3 before step 2 leaves release notifications pointing at a
+Worker that still rejects the new code.
+
 ## DNS cutover status
 
 The `pyclashbot.app` zone is now in the same Cloudflare account as
