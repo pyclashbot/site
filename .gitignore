@@ -4,9 +4,6 @@ dist
 .output
 .nitro
 
-# SST
-.sst
-
 # Alchemy
 .alchemy/
 **/.alchemy/
