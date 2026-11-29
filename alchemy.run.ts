@@ -56,11 +56,10 @@ export default Alchemy.Stack(
 		) => (Option.isSome(value) ? { [name]: value.value } : {});
 
 		const site = yield* Cloudflare.Website.StaticSite("Site", {
-			cwd: "../..",
-			command: "pnpm build",
+			command: "bun run build",
 			outdir: ".output/public",
-			main: "../../.output/server/index.mjs",
-			dev: { command: "pnpm dev", cwd: "../.." },
+			main: ".output/server/index.mjs",
+			dev: { command: "vite dev --port 3000" },
 			compatibility: {
 				date: "2026-11-29",
 				// Nitro only uses the runtime AsyncLocalStorage when it sees

@@ -2,6 +2,7 @@
 	"compilerOptions": {
 		"target": "ES2022",
 		"lib": ["DOM", "DOM.Iterable", "ES2022"],
+		"types": ["bun", "vite/client"],
 		"module": "ESNext",
 		"skipLibCheck": true,
 		"moduleResolution": "bundler",
@@ -21,6 +22,6 @@
 			"@/*": ["./src/*"]
 		}
 	},
-	"include": ["src", "vite.config.ts"],
-	"exclude": ["node_modules", ".sst", ".output", ".tanstack"]
+	"include": ["src", "vite.config.ts", "alchemy.run.ts"],
+	"exclude": ["node_modules", ".output", ".tanstack"]
 }
