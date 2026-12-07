@@ -16,6 +16,7 @@ on:
 
 permissions:
   contents: read
+  deployments: write
 
 concurrency:
   group: deploy-${{ github.ref }}
@@ -54,13 +55,52 @@ jobs:
           if [ "$STAGE" = "prod" ]; then
             echo "value=${{ vars.WEBSITE_DOMAIN }}" >> "$GITHUB_OUTPUT"
             echo "aliases=${{ vars.WEBSITE_ALIASES }}" >> "$GITHUB_OUTPUT"
+            echo "environment=Production" >> "$GITHUB_OUTPUT"
           else
             echo "value=" >> "$GITHUB_OUTPUT"
             echo "aliases=" >> "$GITHUB_OUTPUT"
+            echo "environment=Preview" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Start deployment record
+        uses: martinmiglio/touchdown@a9758f12d367ec09f7b65ab6234dec47e1e1115b
+        with:
+          mode: start
+          group: ${{ env.STAGE }}
+          targets: '[{"environment":"${{ steps.domain.outputs.environment }}"}]'
+          production: ${{ steps.domain.outputs.environment == 'Production' }}
+
       - name: Deploy
+        id: deploy
         env:
           WEBSITE_DOMAIN: ${{ steps.domain.outputs.value }}
           WEBSITE_ALIASES: ${{ steps.domain.outputs.aliases }}
         run: bunx alchemy deploy --stage "$STAGE" --yes
+
+      - name: Read deploy URL
+        id: url
+        if: steps.deploy.outcome == 'success'
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          URL=$(bunx alchemy state read "PyClashBotSite/$STAGE/output" --log-format json --no-input \
+            | jq -r 'select(.kind == "output") | .data.text' \
+            | sed -n '/^{/,/^}/p' \
+            | jq -r '.site.url // empty')
+          case "$URL" in
+            http://*|https://*) ;;
+            *) echo "no deploy URL in state (got '$URL')" >&2; exit 1 ;;
+          esac
+          printf 'url=%s\n' "$URL" >> "$GITHUB_OUTPUT"
+
+      - name: Finish deployment record
+        if: ${{ !cancelled() }}
+        uses: martinmiglio/touchdown@a9758f12d367ec09f7b65ab6234dec47e1e1115b
+        with:
+          mode: finish
+          group: ${{ env.STAGE }}
+          targets: '[{"environment":"${{ steps.domain.outputs.environment }}","url":"${{ steps.url.outputs.url }}"}]'
+          status: ${{ steps.deploy.outcome == 'success' && steps.url.outputs.url != '' && 'success' || 'failure' }}
+          retire-production: ${{ steps.domain.outputs.environment == 'Production' }}
