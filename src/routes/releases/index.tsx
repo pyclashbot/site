@@ -16,13 +16,24 @@ import { getLatestRelease, listReleasesForTab } from "@/lib/github";
 const STALE_TIME = 5 * 60 * 1000; // 5 minutes
 
 export const Route = createFileRoute("/releases/")({
-	validateSearch: (search) => ({
-		tab: (search.tab as "stable" | "prerelease") || "stable",
-		page: Number(search.page) || 1,
+	validateSearch: (
+		search,
+	): { tab?: "stable" | "prerelease"; page?: number } => ({
+		tab:
+			search.tab === "prerelease"
+				? "prerelease"
+				: search.tab === "stable"
+					? "stable"
+					: undefined,
+		page:
+			search.page === undefined ? undefined : Number(search.page) || undefined,
 	}),
 	staleTime: STALE_TIME,
 	headers: () => ({ "Cache-Control": CACHE_HEADERS.FREQUENT }),
-	loaderDeps: ({ search }) => ({ tab: search.tab, page: search.page }),
+	loaderDeps: ({ search }) => ({
+		tab: search.tab ?? "stable",
+		page: search.page ?? 1,
+	}),
 	loader: async ({ deps }) => {
 		const [latest, paginated] = await Promise.all([
 			getLatestRelease(),
@@ -35,7 +46,7 @@ export const Route = createFileRoute("/releases/")({
 
 function ReleasesPage() {
 	const { latest, releases, pagination } = Route.useLoaderData();
-	const { tab, page } = Route.useSearch();
+	const { tab = "stable", page = 1 } = Route.useSearch();
 	const navigate = useNavigate();
 
 	const handleTabChange = (value: string) => {
