@@ -27,3 +27,6 @@ vite.config.ts.timestamp-*
 # Local agent config
 CLAUDE.md
 .claude
+
+# Local wrangler state
+.wrangler/

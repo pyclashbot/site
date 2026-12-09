@@ -4,10 +4,23 @@ import DownloadList from "@/components/DownloadList";
 import Footer from "@/components/Footer";
 import { CACHE_HEADERS } from "@/lib/cache";
 import { getReleaseByTag } from "@/lib/github";
+import { canonical } from "@/lib/seo";
 
 const STALE_TIME = 15 * 60 * 1000; // 15 minutes
 
 export const Route = createFileRoute("/releases/$tag")({
+	// Params are annotated explicitly: relying on contextual inference for
+	// `head()` here breaks loader-data inference in TanStack Router.
+	head: ({ params }: { params: { tag: string } }) => ({
+		meta: [
+			{ title: `${params.tag} - py-clash-bot` },
+			{
+				name: "description",
+				content: `Release notes and downloads for py-clash-bot ${params.tag}.`,
+			},
+		],
+		links: [{ rel: "canonical", href: canonical(`/releases/${params.tag}`) }],
+	}),
 	staleTime: STALE_TIME,
 	headers: () => ({ "Cache-Control": CACHE_HEADERS.IMMUTABLE }),
 	loader: async ({ params }) => {

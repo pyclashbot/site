@@ -10,10 +10,15 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { CACHE_HEADERS } from "@/lib/cache";
 import { fetchRepoFile } from "@/lib/github";
+import { canonical } from "@/lib/seo";
 
 const STALE_TIME = 15 * 60 * 1000;
 
 export const Route = createFileRoute("/license")({
+	head: () => ({
+		meta: [{ title: "License - py-clash-bot" }],
+		links: [{ rel: "canonical", href: canonical("/license") }],
+	}),
 	staleTime: STALE_TIME,
 	headers: () => ({ "Cache-Control": CACHE_HEADERS.IMMUTABLE }),
 	loader: async () => {

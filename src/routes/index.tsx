@@ -17,6 +17,7 @@ import {
 	getReleaseByTag,
 	type Release,
 } from "@/lib/github";
+import { canonical } from "@/lib/seo";
 
 const STALE_TIME = 15 * 60 * 1000; // 15 minutes
 
@@ -25,6 +26,10 @@ const searchSchema = z.object({
 });
 
 export const Route = createFileRoute("/")({
+	head: () => ({
+		meta: [{ title: "py-clash-bot - Automated Clash Royale" }],
+		links: [{ rel: "canonical", href: canonical("/") }],
+	}),
 	validateSearch: (search) => searchSchema.parse(search),
 	staleTime: STALE_TIME,
 	headers: () => ({ "Cache-Control": CACHE_HEADERS.DYNAMIC }),
