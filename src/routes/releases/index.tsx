@@ -12,10 +12,22 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CACHE_HEADERS } from "@/lib/cache";
 import { getLatestRelease, listReleasesForTab } from "@/lib/github";
+import { canonical } from "@/lib/seo";
 
 const STALE_TIME = 5 * 60 * 1000; // 5 minutes
 
 export const Route = createFileRoute("/releases/")({
+	head: () => ({
+		meta: [
+			{ title: "Downloads - py-clash-bot" },
+			{
+				name: "description",
+				content:
+					"Download the latest py-clash-bot release for Windows and macOS.",
+			},
+		],
+		links: [{ rel: "canonical", href: canonical("/releases") }],
+	}),
 	validateSearch: (
 		search,
 	): { tab?: "stable" | "prerelease"; page?: number } => ({

@@ -9,6 +9,7 @@ import {
 	getAllReleasesForSelector,
 	getLatestRelease,
 } from "@/lib/github";
+import { canonical } from "@/lib/seo";
 
 const STALE_TIME = 15 * 60 * 1000; // 15 minutes
 
@@ -17,6 +18,10 @@ const searchSchema = z.object({
 });
 
 export const Route = createFileRoute("/contributing")({
+	head: () => ({
+		meta: [{ title: "Contributing - py-clash-bot" }],
+		links: [{ rel: "canonical", href: canonical("/contributing") }],
+	}),
 	validateSearch: (search) => searchSchema.parse(search),
 	staleTime: STALE_TIME,
 	headers: () => ({ "Cache-Control": CACHE_HEADERS.DYNAMIC }),

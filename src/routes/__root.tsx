@@ -47,7 +47,6 @@ export const Route = createRootRoute({
 				type: "font/woff2",
 				crossOrigin: "anonymous",
 			},
-			{ rel: "canonical", href: "https://www.pyclashbot.app/" },
 			{ rel: "icon", href: "/favicon.ico" },
 			{ rel: "stylesheet", href: appCss },
 		],
@@ -76,7 +75,6 @@ function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
 	return (
 		<html lang="en">
 			<head>
-				<title>{title}</title>
 				<HeadContent />
 			</head>
 			<body className="font-sans antialiased">
